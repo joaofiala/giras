@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Calendário de Giras • Android 17</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Tokens Android 17 / Material 3 Expressive */
+      --md-sys-color-primary: #146c2e;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #b7f397;
+      --md-sys-color-on-primary-container: #042100;
+      --md-sys-color-secondary-container: #d8e7cb;
+      --md-sys-color-on-secondary-container: #131f0d;
+      --md-sys-color-surface: #f6f9f2;
+      --md-sys-color-surface-container-low: #eff3eb;
+      --md-sys-color-surface-container: #e9ede5;
+      --md-sys-color-surface-container-high: #e3e7df;
+      --md-sys-color-on-surface: #181d17;
+      --md-sys-color-on-surface-variant: #42493f;
+      --md-sys-color-outline: #72796e;
+      --md-sys-color-outline-variant: #c2c9bc;
+      --md-sys-color-error-container: #ffdad6;
+      --md-sys-color-on-error-container: #410002;
+      --spring-ease: cubic-bezier(0.2, 0.9, 0.25, 1.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      overflow: hidden;
+    }
+
+    /* Container Principal 100% Adaptável a qualquer tela (Edge-to-Edge) */
+    .android17-app {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--md-sys-color-surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Faixa Arco-Íris das 7 Linhas no topo absoluto */
+    .seven-lines-ribbon {
+      height: 5px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 30;
+      background: linear-gradient(
+        90deg,
+        #ffffff 0%, #ffffff 14.28%,
+        #eab308 14.28%, #eab308 28.56%,
+        #16a34a 28.56%, #16a34a 42.84%,
+        #2563eb 42.84%, #2563eb 57.12%,
+        #dc2626 57.12%, #dc2626 71.4%,
+        #92400e 71.4%, #92400e 85.68%,
+        #7e22ce 85.68%, #7e22ce 100%
+      );
+    }
+
+    /* Android 17 Expressive Top App Bar */
+    .a17-top-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #14532d 68%, #15803d 100%);
+      color: #ffffff;
+      padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 16px calc(16px + var(--safe-left));
+      flex-shrink: 0;
+      z-index: 20;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .a17-top-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .a17-title-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .a17-squircle-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .a17-top-bar h1 {
+      font-size: clamp(1.12rem, 3.8vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .a17-top-bar p {
+      font-size: clamp(0.74rem, 2.5vw, 0.84rem);
+      color: #dcfce7;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* Android 17 Live Status Pill */
+    .a17-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Layout interno adaptável */
+    .a17-workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Navigation Rail para telas largas (>= 768px) */
+    .a17-nav-rail {
+      display: none;
+    }
+
+    /* Área de rolagem principal (espaço extra no fim para não cobrir o último dia com o FAB) */
+    .a17-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px calc(14px + var(--safe-right)) calc(156px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      scroll-behavior: smooth;
+    }
+
+    .a17-scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .a17-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(114, 121, 110, 0.28);
+      border-radius: 999px;
+    }
+
+    .a17-content-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Seletor de Mês Expressivo */
+    .a17-month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      padding: 8px 10px;
+      border-radius: 22px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .a17-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      border: none;
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring-ease), background-color 0.15s ease;
+    }
+
+    .a17-icon-btn:active {
+      transform: scale(0.9);
+      background: var(--md-sys-color-secondary-container);
+    }
+
+    .a17-icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .month-bar-center {
+      text-align: center;
+    }
+
+    .month-bar-center h2 {
+      font-size: clamp(1rem, 3.4vw, 1.18rem);
+      font-weight: 700;
+      text-transform: capitalize;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .month-summary-pill {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-primary-container);
+      background: var(--md-sys-color-primary-container);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* Faixa Arco-Íris das 7 Cores */
+    .umbanda-palette-strip {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    @media (min-width: 560px) {
+      .umbanda-palette-strip {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    .umbanda-palette-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .palette-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .palette-dot i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    /* Botão Expressivo Android 17 */
+    .a17-filled-btn {
+      width: 100%;
+      height: 50px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border: none;
+      border-radius: 999px;
+      padding: 0 22px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(20, 108, 46, 0.24);
+      transition: transform 0.16s var(--spring-ease), box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .a17-filled-btn:active {
+      transform: scale(0.97);
+      background: #105825;
+    }
+
+    .a17-filled-btn:disabled {
+      background: rgba(24, 29, 23, 0.12);
+      color: rgba(24, 29, 23, 0.38);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Grade Responsiva de Dias */
+    .all-days-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .all-days-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .day-row-card {
+      background: #ffffff;
+      border: 1px solid var(--line-border, var(--md-sys-color-outline-variant));
+      border-left: 6px solid var(--line-accent, #16a34a);
+      border-radius: 20px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s var(--spring-ease), box-shadow 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      min-width: 0;
+    }
+
+    .day-row-card:active {
+      transform: scale(0.975);
+    }
+
+    .day-row-card.has-gira {
+      background: var(--line-bg, #f0fdf4);
+      border-color: var(--line-accent, #16a34a);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+
+    .day-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .day-badge-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: var(--line-soft, var(--md-sys-color-surface-container));
+      color: var(--line-text, var(--md-sys-color-on-surface));
+      border: 1px solid var(--line-border, var(--md-sys-color-outline-variant));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .day-row-card.has-gira .day-badge-box {
+      background: var(--line-accent, #15803d);
+      color: var(--line-badge-text, #ffffff);
+      border-color: transparent;
+    }
+
+    .day-badge-box .num {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .day-badge-box .short-wk {
+      font-size: 0.62rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .day-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .weekday-title {
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-transform: capitalize;
+    }
+
+    .day-row-card.has-gira .weekday-title {
+      font-weight: 700;
+    }
+
+    .day-annotation {
+      font-size: 0.81rem;
+      color: var(--line-text, #14532d);
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-empty-hint {
+      font-size: 0.77rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-top: 1px;
+    }
+
+    .day-right-action {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--line-soft, var(--md-sys-color-surface-container));
+      color: var(--line-text, var(--md-sys-color-on-surface-variant));
+      border: 1px solid var(--line-border, var(--md-sys-color-outline-variant));
+      flex-shrink: 0;
+    }
+
+    .day-row-card.has-gira .day-right-action {
+      background: var(--line-accent, #15803d);
+      color: var(--line-badge-text, #ffffff);
+      border-color: transparent;
+    }
+
+    /* Grade Responsiva de Giras Agendadas */
+    .gira-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .gira-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .gira-item-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-left: 6px solid var(--md-sys-color-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gira-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gira-date-pill {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 500;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .gira-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+      margin-bottom: 10px;
+    }
+
+    .entities-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .entity-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .gira-meta {
+      font-size: 0.83rem;
+      color: var(--md-sys-color-on-surface-variant);
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+      margin-top: auto;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .a17-tonal-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 500;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s var(--spring-ease);
+    }
+
+    .a17-tonal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-edit {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .btn-delete {
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+    }
+
+    /* Android 17 Expressive Extended FAB (Botão Flutuante "Hoje") */
+    .a17-fab-today {
+      position: fixed;
+      right: calc(16px + var(--safe-right));
+      bottom: calc(84px + var(--safe-bottom));
+      z-index: 26;
+      height: 56px;
+      padding: 0 20px 0 16px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(135deg, #14532d 0%, #15803d 100%) padding-box,
+        linear-gradient(90deg, #ffffff, #eab308, #16a34a, #2563eb, #dc2626, #92400e, #7e22ce) border-box;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28), 0 2px 8px rgba(20, 108, 46, 0.32);
+      transition: transform 0.18s var(--spring-ease), box-shadow 0.18s ease;
+    }
+
+    .a17-fab-today svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .a17-fab-today:active {
+      transform: scale(0.92);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+    }
+
+    /* Android 17 Floating Navigation Pill (Celular) */
+    .a17-floating-nav-wrap {
+      position: fixed;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: calc(100% - 32px);
+      max-width: 360px;
+    }
+
+    .a17-floating-nav {
+      background: rgba(233, 237, 229, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(194, 201, 188, 0.8);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .a17-nav-btn {
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s var(--spring-ease);
+    }
+
+    .a17-nav-btn svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+    }
+
+    .a17-nav-btn.active {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(20, 108, 46, 0.28);
+    }
+
+    .a17-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Adaptação para Tablet / Desktop (>= 768px) */
+    @media (min-width: 768px) {
+      .a17-floating-nav-wrap {
+        display: none;
+      }
+
+      .a17-fab-today {
+        right: 28px;
+        bottom: 28px;
+        height: 60px;
+        padding: 0 24px 0 18px;
+        border-radius: 22px;
+      }
+
+      .a17-nav-rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        width: 88px;
+        padding: 18px 8px;
+        background: var(--md-sys-color-surface-container-low);
+        border-right: 1px solid var(--md-sys-color-outline-variant);
+        flex-shrink: 0;
+      }
+
+      .a17-rail-btn {
+        width: 72px;
+        background: transparent;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 0.74rem;
+        font-weight: 500;
+      }
+
+      .a17-rail-pill {
+        width: 56px;
+        height: 36px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease, transform 0.15s var(--spring-ease);
+      }
+
+      .a17-rail-pill svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+      }
+
+      .a17-rail-btn.active {
+        color: var(--md-sys-color-on-surface);
+        font-weight: 700;
+      }
+
+      .a17-rail-btn.active .a17-rail-pill {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
+      .a17-scroll-area {
+        padding-bottom: 96px;
+      }
+    }
+
+    /* Android 17 Bottom Sheet / Dialog Responsivo */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: a17FadeIn 0.2s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    @keyframes a17FadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes a17SheetUp {
+      from { transform: translateY(32px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-panel {
+      background: var(--md-sys-color-surface-container-low);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 28px 28px 0 0;
+      padding: 12px 20px calc(24px + var(--safe-bottom));
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.26);
+      animation: a17SheetUp 0.24s var(--spring-ease);
+    }
+
+    @media (min-width: 600px) {
+      .modal-panel {
+        border-radius: 28px;
+        padding: 18px 24px 24px;
+      }
+    }
+
+    .md-drag-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--md-sys-color-outline);
+      opacity: 0.45;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 600px) {
+      .md-drag-handle {
+        display: none;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+      text-transform: capitalize;
+    }
+
+    /* Material Outlined TextField */
+    .md-field-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .md-field-group label {
+      position: absolute;
+      top: -8px;
+      left: 12px;
+      background: var(--md-sys-color-surface-container-low);
+      padding: 0 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--md-sys-color-primary);
+      z-index: 2;
+    }
+
+    .md-outlined-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      border: 1.5px solid var(--md-sys-color-outline);
+      border-radius: 14px;
+      font-size: 0.95rem;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .md-outlined-input:focus {
+      outline: none;
+      border: 2px solid var(--md-sys-color-primary);
+      padding: 0 13.5px;
+    }
+
+    .custom-select-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .custom-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border: 1.5px solid var(--md-sys-color-outline);
+      border-radius: 14px;
+      background: transparent;
+      cursor: pointer;
+      height: 52px;
+    }
+
+    .trigger-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 0.92rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .custom-options {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+    }
+
+    .custom-options.open {
+      display: block;
+    }
+
+    .custom-group-header {
+      padding: 7px 14px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container);
+      position: sticky;
+      top: 0;
+    }
+
+    .custom-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--md-sys-color-surface-container);
+      font-size: 0.92rem;
+    }
+
+    .custom-option:last-child {
+      border-bottom: none;
+    }
+
+    .custom-option:active {
+      background: var(--md-sys-color-secondary-container);
+    }
+
+    .entity-img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .add-entity-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-add-entity {
+      height: 52px;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      border: none;
+      border-radius: 14px;
+      padding: 0 16px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-add-entity:active {
+      transform: scale(0.96);
+    }
+
+    .selected-entities-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 48px;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px dashed var(--md-sys-color-outline);
+    }
+
+    .selected-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      padding: 0 12px 0 5px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .selected-tag button {
+      background: none;
+      border: none;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-left: 2px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--md-sys-color-on-surface-variant);
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.9rem;
+    }
+
+    .preview-img-container {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .preview-img-container img {
+      max-width: 100%;
+      max-height: 54dvh;
+      object-fit: contain;
+      border-radius: 18px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .share-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Layout ultra compacto da imagem gerada para WhatsApp (preservado) */
+    #exportPosterWrapper {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 540px;
+      background: #f8fafc;
+      padding: 0 0 10px 0;
+      font-family: 'Roboto', sans-serif;
+      color: #1f2937;
+    }
+
+    .poster-header {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: #ffffff;
+      padding: 10px 14px 12px;
+      text-align: center;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .poster-header h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }
+
+    .poster-header .poster-month {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 10px;
+      border-radius: 14px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .poster-body {
+      padding: 8px 10px 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .poster-body.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .poster-card {
+      border-radius: 9px;
+      border-width: 1.5px;
+      border-style: solid;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-card-top {
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+    }
+
+    .poster-date-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .poster-date-leaf {
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 2px 6px;
+      text-align: center;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .poster-date-leaf .p-day {
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .poster-date-leaf .p-mon {
+      font-size: 0.48rem;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .poster-weekday {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-time {
+      background: rgba(255, 255, 255, 0.88);
+      padding: 1.5px 6px;
+      border-radius: 10px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .poster-card-content {
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 4px;
+    }
+
+    .poster-gira-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.15;
+    }
+
+    .poster-entities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .poster-entity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      padding: 1px 6px 1px 2px;
+      border-radius: 12px;
+      font-size: 0.61rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .poster-entity-badge img {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+
+    .poster-prep {
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 6px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+      font-size: 0.6rem;
+      line-height: 1.15;
+      margin-top: auto;
+    }
+
+    .poster-prep-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 3px;
+      color: #1f2937;
+    }
+
+    .poster-footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="android17-app">
+    <!-- Faixa Arco-Íris das 7 Linhas -->
+    <div class="seven-lines-ribbon"></div>
+
+    <!-- Android 17 Expressive Top Bar -->
+    <header class="a17-top-bar">
+      <div class="a17-top-bar-inner">
+        <div class="a17-title-cluster">
+          <div class="a17-squircle-icon">🌿</div>
+          <div>
+            <h1>Calendário de Giras</h1>
+            <p>7 Linhas • Axé & Caridade</p>
+          </div>
+        </div>
+        <div id="syncStatus" class="a17-status-pill">🕯️ Carregando</div>
+      </div>
+    </header>
+
+    <div class="a17-workspace">
+      <!-- Navigation Rail (aparece automaticamente em tablets e telas largas) -->
+      <aside class="a17-nav-rail" aria-label="Navegação lateral">
+        <button id="railTabInserir" class="a17-rail-btn active" onclick="switchTab('inserir')">
+          <div class="a17-rail-pill">
+            <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
+          </div>
+          <span>Calendário</span>
+        </button>
+        <button id="railTabListar" class="a17-rail-btn" onclick="switchTab('listar')">
+          <div class="a17-rail-pill">
+            <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+          </div>
+          <span>Agendadas</span>
+        </button>
+      </aside>
+
+      <!-- Área Principal Rolável -->
+      <main class="a17-scroll-area" id="mainScrollArea">
+        <div class="a17-content-container">
+          <div class="a17-month-bar">
+            <button class="a17-icon-btn" onclick="changeMonth(-1)" aria-label="Mês anterior">
+              <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <div class="month-bar-center">
+              <h2 id="currentMonthLabel">Carregando...</h2>
+              <span id="monthGirasCount" class="month-summary-pill">0 giras agendadas</span>
+            </div>
+            <button class="a17-icon-btn" onclick="changeMonth(1)" aria-label="Próximo mês">
+              <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+          </div>
+
+          <div id="viewInserir">
+            <div class="umbanda-palette-strip" title="As 7 Linhas da Umbanda">
+              <span class="palette-dot"><i style="background:#ffffff;"></i>Oxalá</span>
+              <span class="palette-dot"><i style="background:#eab308;"></i>Oxum</span>
+              <span class="palette-dot"><i style="background:#16a34a;"></i>Oxóssi</span>
+              <span class="palette-dot"><i style="background:#2563eb;"></i>Iemanjá</span>
+              <span class="palette-dot"><i style="background:#dc2626;"></i>Ogum</span>
+              <span class="palette-dot"><i style="background:#92400e;"></i>Xangô</span>
+              <span class="palette-dot"><i style="background:#7e22ce;"></i>Nanã</span>
+            </div>
+
+            <div id="allDaysList" class="all-days-list"></div>
+          </div>
+
+          <div id="viewListar" class="hidden">
+            <button id="btnGenerateImage" class="a17-filled-btn" onclick="generateScheduleImage()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              <span>Gerar Imagem para Compartilhar</span>
+            </button>
+
+            <div id="adminGirasList" class="gira-list"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Android 17 Expressive Extended FAB (Agendar Gira de Hoje) -->
+    <button type="button" class="a17-fab-today" onclick="scheduleTodayGira()" aria-label="Agendar gira de hoje">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      <span>Gira de Hoje</span>
+    </button>
+
+    <!-- Android 17 Floating Navigation Bar (Celular) -->
+    <div class="a17-floating-nav-wrap">
+      <nav class="a17-floating-nav" aria-label="Navegação principal">
+        <button id="btnTabInserir" class="a17-nav-btn active" onclick="switchTab('inserir')">
+          <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5v-5z"/></svg>
+          <span>Calendário</span>
+        </button>
+        <button id="btnTabListar" class="a17-nav-btn" onclick="switchTab('listar')">
+          <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+          <span>Agendadas</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Android 17 Bottom Sheet / Dialog: Agendar / Editar Gira -->
+    <div id="dayModal" class="modal-overlay">
+      <div class="modal-panel">
+        <div class="md-drag-handle"></div>
+        <div class="modal-header">
+          <h3 id="modalDateTitle">Gira do Dia</h3>
+          <button class="a17-icon-btn" onclick="closeModal()" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+
+        <form id="giraForm" onsubmit="saveGira(event)">
+          <div class="md-field-group">
+            <label for="giraDescricao">Gira do Dia *</label>
+            <input type="text" id="giraDescricao" class="md-outlined-input" placeholder="Ex: Gira de Caridade / Homenagem" required />
+          </div>
+
+          <div class="md-field-group">
+            <label for="giraHorario">Horário de Início *</label>
+            <input type="time" id="giraHorario" class="md-outlined-input" value="20:00" required />
+          </div>
+
+          <div class="md-field-group">
+            <label for="giraBanho">Banho Recomendado</label>
+            <input type="text" id="giraBanho" class="md-outlined-input" placeholder="Ex: Alecrim, alfazema e manjericão" />
+          </div>
+
+          <div class="md-field-group">
+            <label for="giraPreceito">Necessário fazer preceito?</label>
+            <select id="giraPreceito" class="md-outlined-input">
+              <option value="Sim (24h antes)">Sim (24h antes)</option>
+              <option value="Sim (no dia da gira)">Sim (no dia da gira)</option>
+              <option value="Não é obrigatório">Não é obrigatório</option>
+            </select>
+          </div>
+
+          <div class="md-field-group">
+            <label>Orixás e Entidades *</label>
+            <div class="add-entity-row">
+              <div class="custom-select-wrapper" id="entityDropdown">
+                <div class="custom-select-trigger" onclick="toggleDropdown()">
+                  <div class="trigger-content" id="selectedOptionDisplay"></div>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>
+                </div>
+                <div class="custom-options" id="customOptionsList"></div>
+              </div>
+              <button type="button" class="btn-add-entity" onclick="addEntityToDay()">+ Adicionar</button>
+            </div>
+
+            <div class="selected-entities-box" id="selectedEntitiesContainer">
+              <span style="color:#72796e; font-size:0.8rem;">Nenhum Orixá ou entidade adicionado.</span>
+            </div>
+          </div>
+
+          <button type="submit" id="btnSaveGira" class="a17-filled-btn" style="margin-bottom: 0;">Salvar Gira</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Android 17 Bottom Sheet / Dialog: Prévia da Imagem -->
+    <div id="imagePreviewModal" class="modal-overlay">
+      <div class="modal-panel">
+        <div class="md-drag-handle"></div>
+        <div class="modal-header">
+          <h3>Imagem Pronta para Envio</h3>
+          <button class="a17-icon-btn" onclick="closeImageModal()" aria-label="Fechar">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+
+        <div class="preview-img-container">
+          <img id="generatedPosterImg" src="" alt="Calendário de Giras" />
+        </div>
+
+        <div class="share-actions-grid">
+          <button type="button" class="a17-filled-btn" style="margin-bottom:0;" onclick="shareGeneratedImage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+            <span>Compartilhar</span>
+          </button>
+          <button type="button" class="a17-tonal-btn btn-edit" style="height:50px;" onclick="downloadGeneratedImage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            <span>Baixar PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportPosterWrapper"></div>
+
+  <!-- SDK de sincronização em nuvem -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9JgSYT9cmqv7L3VkJV9w0OmreJ4eMwYs",
+      authDomain: "girasvocambindapaijoao.firebaseapp.com",
+      projectId: "girasvocambindapaijoao",
+      storageBucket: "girasvocambindapaijoao.firebasestorage.app",
+      messagingSenderId: "1005560876183",
+      appId: "1:1005560876183:web:494e1cd16ed1110788edd2",
+      measurementId: "G-37TDGCH9M7"
+    };
+
+    // As 7 Cores Arco-Íris da Umbanda aplicadas aos dias da semana
+    const UMBANDA_7_CORES = [
+      {
+        accent: "#475569",
+        badgeText: "#ffffff",
+        bg: "#ffffff",
+        soft: "#f8fafc",
+        border: "#cbd5e1",
+        text: "#334155"
+      },
+      {
+        accent: "#dc2626",
+        badgeText: "#ffffff",
+        bg: "#fef2f2",
+        soft: "#fee2e2",
+        border: "#fca5a5",
+        text: "#991b1b"
+      },
+      {
+        accent: "#16a34a",
+        badgeText: "#ffffff",
+        bg: "#f0fdf4",
+        soft: "#dcfce7",
+        border: "#86efac",
+        text: "#166534"
+      },
+      {
+        accent: "#92400e",
+        badgeText: "#ffffff",
+        bg: "#fffbeb",
+        soft: "#fef3c7",
+        border: "#fcd34d",
+        text: "#78350f"
+      },
+      {
+        accent: "#d97706",
+        badgeText: "#ffffff",
+        bg: "#fefce8",
+        soft: "#fef9c3",
+        border: "#fde047",
+        text: "#854d0e"
+      },
+      {
+        accent: "#7e22ce",
+        badgeText: "#ffffff",
+        bg: "#faf5ff",
+        soft: "#f3e8ff",
+        border: "#d8b4fe",
+        text: "#6b21a8"
+      },
+      {
+        accent: "#2563eb",
+        badgeText: "#ffffff",
+        bg: "#eff6ff",
+        soft: "#dbeafe",
+        border: "#93c5fd",
+        text: "#1e40af"
+      }
+    ];
+
+    function createSvgDataUri(bg, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="${bg}"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="30">${emoji}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const ENTIDADES = [
+      { id: "exu_pombagira", grupo: "Entidades", nome: "Exu e Pombagira", img: createSvgDataUri("#1f2937", "🔱") },
+      { id: "preto_velho",   grupo: "Entidades", nome: "Preto Velho",     img: createSvgDataUri("#4b5563", "📿") },
+      { id: "caboclo",       grupo: "Entidades", nome: "Caboclo",         img: createSvgDataUri("#15803d", "🏹") },
+      { id: "baiano",        grupo: "Entidades", nome: "Baiano",          img: createSvgDataUri("#d97706", "🥥") },
+      { id: "cigano",        grupo: "Entidades", nome: "Cigano",          img: createSvgDataUri("#b91c1c", "💃") },
+      { id: "eres",          grupo: "Entidades", nome: "Erês",            img: createSvgDataUri("#ec4899", "🍬") },
+      { id: "boiadeiro",     grupo: "Entidades", nome: "Boiadeiro",       img: createSvgDataUri("#92400e", "🤠") },
+      { id: "marinheiro",    grupo: "Entidades", nome: "Marinheiro",      img: createSvgDataUri("#0369a1", "⚓") },
+      { id: "orixa_ogum",    grupo: "Orixás",    nome: "Ogum",            img: createSvgDataUri("#dc2626", "⚔️") },
+      { id: "orixa_oxossi",  grupo: "Orixás",    nome: "Oxóssi",          img: createSvgDataUri("#16a34a", "🌿") },
+      { id: "orixa_xango",   grupo: "Orixás",    nome: "Xangô",           img: createSvgDataUri("#92400e", "🪓") },
+      { id: "orixa_iansa",   grupo: "Orixás",    nome: "Iansã",           img: createSvgDataUri("#d97706", "⚡") },
+      { id: "orixa_iemanja", grupo: "Orixás",    nome: "Iemanjá",         img: createSvgDataUri("#2563eb", "🌊") },
+      { id: "orixa_oxum",    grupo: "Orixás",    nome: "Oxum",            img: createSvgDataUri("#eab308", "🪞") },
+      { id: "orixa_oxumare", grupo: "Orixás",    nome: "Oxumaré",         img: createSvgDataUri("#0d9488", "🌈") },
+      { id: "orixa_oxala",   grupo: "Orixás",    nome: "Oxalá",           img: createSvgDataUri("#64748b", "🕊️") },
+      { id: "orixa_nana",    grupo: "Orixás",    nome: "Nanã",            img: createSvgDataUri("#7e22ce", "💜") }
+    ];
+
+    const POSTER_DAY_THEMES = [
+      { bg: "#ecfdf5", topBg: "#d1fae5", border: "#6ee7b7", accent: "#065f46" },
+      { bg: "#eff6ff", topBg: "#dbeafe", border: "#93c5fd", accent: "#1e40af" },
+      { bg: "#fffbeb", topBg: "#fef3c7", border: "#fcd34d", accent: "#92400e" },
+      { bg: "#f5f3ff", topBg: "#ede9fe", border: "#c4b5fd", accent: "#5b21b6" },
+      { bg: "#fdf2f8", topBg: "#fce7f3", border: "#f9a8d4", accent: "#9d174d" },
+      { bg: "#ecfeff", topBg: "#cffafe", border: "#67e8f9", accent: "#155e75" },
+      { bg: "#fff7ed", topBg: "#ffedd5", border: "#fdba74", accent: "#9a3412" },
+      { bg: "#eef2ff", topBg: "#e0e7ff", border: "#a5b4fc", accent: "#3730a3" }
+    ];
+
+    const ENTITY_BY_ID = Object.fromEntries(ENTIDADES.map(e => [e.id, e]));
+
+    function resolveEntity(ent) {
+      if (!ent) return { id: "outro", nome: "Entidade", img: createSvgDataUri("#14532d", "✨") };
+      const catalog = ENTITY_BY_ID[ent.id];
+      return {
+        id: ent.id,
+        nome: ent.nome || (catalog ? catalog.nome : "Entidade"),
+        img: catalog ? catalog.img : (ent.img || createSvgDataUri("#14532d", "✨"))
+      };
+    }
+
+    const now = new Date();
+    let currentYear = now.getFullYear();
+    let currentMonth = now.getMonth();
+    let monthGirasMap = {};
+    let selectedDateStr = "";
+    let currentDropdownEntity = ENTIDADES[0];
+    let chosenEntitiesForDay = [];
+    let unsubscribeSnapshot = null;
+    let lastGeneratedBlob = null;
+    let lastGeneratedDataUrl = "";
+    let db = null;
+    let girasCollection = null;
+
+    function getMonthPrefix() {
+      return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+    }
+
+    function getCacheKey(prefix) {
+      return `giras_admin_cache_${prefix}`;
+    }
+
+    function readLocalCache(prefix) {
+      try {
+        const raw = localStorage.getItem(getCacheKey(prefix));
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function writeLocalCache(prefix, mapObj) {
+      try {
+        localStorage.setItem(getCacheKey(prefix), JSON.stringify(mapObj));
+      } catch (_) {}
+    }
+
+    function initCustomSelect() {
+      const optionsList = document.getElementById("customOptionsList");
+      optionsList.innerHTML = "";
+
+      let lastGroup = "";
+      ENTIDADES.forEach(ent => {
+        if (ent.grupo && ent.grupo !== lastGroup) {
+          lastGroup = ent.grupo;
+          const groupHeader = document.createElement("div");
+          groupHeader.className = "custom-group-header";
+          groupHeader.textContent = ent.grupo === "Orixás" ? "Orixás" : "Entidades";
+          optionsList.appendChild(groupHeader);
+        }
+
+        const div = document.createElement("div");
+        div.className = "custom-option";
+        div.innerHTML = `<img src="${ent.img}" class="entity-img" alt="${ent.nome}"><span>${ent.nome}</span>`;
+        div.onclick = () => {
+          currentDropdownEntity = ent;
+          updateTriggerDisplay();
+          optionsList.classList.remove("open");
+        };
+        optionsList.appendChild(div);
+      });
+
+      updateTriggerDisplay();
+    }
+
+    function updateTriggerDisplay() {
+      document.getElementById("selectedOptionDisplay").innerHTML =
+        `<img src="${currentDropdownEntity.img}" class="entity-img" alt="${currentDropdownEntity.nome}"><span>${currentDropdownEntity.nome}</span>`;
+    }
+
+    function toggleDropdown() {
+      document.getElementById("customOptionsList").classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("entityDropdown");
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById("customOptionsList").classList.remove("open");
+      }
+    });
+
+    function addEntityToDay() {
+      if (!chosenEntitiesForDay.some(e => e.id === currentDropdownEntity.id)) {
+        chosenEntitiesForDay.push({ id: currentDropdownEntity.id, nome: currentDropdownEntity.nome });
+        renderSelectedEntities();
+      }
+    }
+
+    function removeEntityFromDay(id) {
+      chosenEntitiesForDay = chosenEntitiesForDay.filter(e => e.id !== id);
+      renderSelectedEntities();
+    }
+
+    function renderSelectedEntities() {
+      const container = document.getElementById("selectedEntitiesContainer");
+      if (chosenEntitiesForDay.length === 0) {
+        container.innerHTML = `<span style="color:#72796e; font-size:0.8rem;">Nenhum Orixá ou entidade adicionado.</span>`;
+        return;
+      }
+
+      container.innerHTML = chosenEntitiesForDay.map(rawEnt => {
+        const ent = resolveEntity(rawEnt);
+        return `
+          <span class="selected-tag">
+            <img src="${ent.img}" style="width:22px;height:22px;border-radius:50%;" alt="">
+            ${ent.nome}
+            <button type="button" onclick="removeEntityFromDay('${ent.id}')">×</button>
+          </span>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      const isInserir = tab === "inserir";
+      document.getElementById("btnTabInserir").classList.toggle("active", isInserir);
+      document.getElementById("btnTabListar").classList.toggle("active", !isInserir);
+      document.getElementById("railTabInserir").classList.toggle("active", isInserir);
+      document.getElementById("railTabListar").classList.toggle("active", !isInserir);
+      document.getElementById("viewInserir").classList.toggle("hidden", !isInserir);
+      document.getElementById("viewListar").classList.toggle("hidden", isInserir);
+      document.getElementById("mainScrollArea").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      } else if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      loadMonthData();
+    }
+
+    /* Ação rápida do FAB: abre diretamente o agendamento/edição da gira de hoje */
+    function scheduleTodayGira() {
+      const today = new Date();
+      const ty = today.getFullYear();
+      const tm = today.getMonth();
+      const td = today.getDate();
+
+      if (currentYear !== ty || currentMonth !== tm) {
+        currentYear = ty;
+        currentMonth = tm;
+        loadMonthData();
+      }
+
+      const todayStr = `${ty}-${String(tm + 1).padStart(2, "0")}-${String(td).padStart(2, "0")}`;
+      openDayModal(todayStr);
+    }
+
+    function updateMonthCounter() {
+      const total = Object.keys(monthGirasMap).length;
+      const countEl = document.getElementById("monthGirasCount");
+      if (countEl) {
+        countEl.textContent = total === 1
+          ? "1 gira agendada"
+          : `${total} giras agendadas`;
+      }
+    }
+
+    function renderAllDaysList() {
+      updateMonthCounter();
+      const container = document.getElementById("allDaysList");
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const mm = String(currentMonth + 1).padStart(2, "0");
+
+      const fragment = document.createDocumentFragment();
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dd = String(day).padStart(2, "0");
+        const dateStr = `${currentYear}-${mm}-${dd}`;
+        const dateObj = new Date(currentYear, currentMonth, day);
+        const dayOfWeek = dateObj.getDay();
+        const lineTheme = UMBANDA_7_CORES[dayOfWeek];
+
+        const weekdayFull = dateObj.toLocaleDateString("pt-BR", { weekday: "long" });
+        const weekdayShort = dateObj.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+        const gira = monthGirasMap[dateStr];
+
+        const entitiesNames = gira && gira.entidades
+          ? gira.entidades.map(e => resolveEntity(e).nome).join(", ")
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "day-row-card" + (gira ? " has-gira" : "");
+        card.style.setProperty("--line-accent", lineTheme.accent);
+        card.style.setProperty("--line-badge-text", lineTheme.badgeText);
+        card.style.setProperty("--line-bg", lineTheme.bg);
+        card.style.setProperty("--line-soft", lineTheme.soft);
+        card.style.setProperty("--line-border", lineTheme.border);
+        card.style.setProperty("--line-text", lineTheme.text);
+
+        card.onclick = () => openDayModal(dateStr);
+
+        card.innerHTML = `
+          <div class="day-left">
+            <div class="day-badge-box">
+              <span class="num">${dd}</span>
+              <span class="short-wk">${weekdayShort}</span>
+            </div>
+            <div class="day-info">
+              <span class="weekday-title">${dd}/${mm} • ${weekdayFull}</span>
+              ${gira
+                ? `<span class="day-annotation">🕯️ ${gira.descricao} (${gira.horario}) — ${entitiesNames}</span>`
+                : `<span class="day-empty-hint">Toque para agendar gira</span>`
+              }
+            </div>
+          </div>
+          <div class="day-right-action">
+            ${gira ? "Editar" : "+ Agendar"}
+          </div>
+        `;
+
+        fragment.appendChild(card);
+      }
+
+      container.replaceChildren(fragment);
+    }
+
+    function renderAdminList() {
+      const listEl = document.getElementById("adminGirasList");
+      const btnExport = document.getElementById("btnGenerateImage");
+      const sortedDates = Object.keys(monthGirasMap).sort();
+
+      if (sortedDates.length === 0) {
+        btnExport.disabled = true;
+        listEl.innerHTML = `<div class="empty-state">Nenhuma gira cadastrada neste mês.</div>`;
+        return;
+      }
+
+      btnExport.disabled = false;
+
+      listEl.innerHTML = sortedDates.map(dateStr => {
+        const g = monthGirasMap[dateStr];
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const weekday = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long" });
+
+        const entidadesHtml = (g.entidades || []).map(rawEnt => {
+          const ent = resolveEntity(rawEnt);
+          return `
+            <span class="entity-chip">
+              <img src="${ent.img}" style="width:18px;height:18px;border-radius:50%;" alt="">
+              ${ent.nome}
+            </span>
+          `;
+        }).join("");
+
+        return `
+          <div class="gira-item-card">
+            <div class="gira-item-header">
+              <span class="gira-date-pill">${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} • ${weekday}</span>
+              <span style="font-weight:700; font-size:0.86rem; color:var(--md-sys-color-primary);">⏰ ${g.horario}</span>
+            </div>
+            <div class="gira-title">${g.descricao}</div>
+            <div class="entities-chips">${entidadesHtml}</div>
+            <div class="gira-meta">
+              <div>🌿 <strong>Banho:</strong> ${g.banho || "Não informado"}</div>
+              <div>🕯️ <strong>Preceito:</strong> ${g.preceito}</div>
+            </div>
+            <div class="card-actions">
+              <button class="a17-tonal-btn btn-edit" onclick="openDayModal('${dateStr}')">Editar</button>
+              <button class="a17-tonal-btn btn-delete" onclick="deleteGira('${dateStr}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadMonthData() {
+      const dateObj = new Date(currentYear, currentMonth, 1);
+      document.getElementById("currentMonthLabel").textContent =
+        dateObj.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+      const prefix = getMonthPrefix();
+      const statusEl = document.getElementById("syncStatus");
+
+      monthGirasMap = readLocalCache(prefix);
+      renderAllDaysList();
+      renderAdminList();
+
+      if (!girasCollection) {
+        statusEl.textContent = "Offline";
+        return;
+      }
+
+      statusEl.textContent = "Sincronizando";
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      unsubscribeSnapshot = girasCollection
+        .where("monthKey", "==", prefix)
+        .onSnapshot((snapshot) => {
+          const freshMap = {};
+          snapshot.forEach(doc => {
+            freshMap[doc.id] = doc.data();
+          });
+          monthGirasMap = freshMap;
+          writeLocalCache(prefix, freshMap);
+          renderAllDaysList();
+          renderAdminList();
+          statusEl.textContent = "● Online";
+        }, (err) => {
+          console.error("Erro ao sincronizar:", err);
+          statusEl.textContent = "Offline";
+        });
+    }
+
+    function openDayModal(dateStr) {
+      selectedDateStr = dateStr;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const weekday = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long" });
+      document.getElementById("modalDateTitle").textContent =
+        `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} • ${weekday}`;
+
+      const existing = monthGirasMap[dateStr];
+      if (existing) {
+        document.getElementById("giraDescricao").value = existing.descricao || "";
+        document.getElementById("giraHorario").value = existing.horario || "20:00";
+        document.getElementById("giraBanho").value = existing.banho || "";
+        document.getElementById("giraPreceito").value = existing.preceito || "Sim (24h antes)";
+        chosenEntitiesForDay = Array.isArray(existing.entidades)
+          ? existing.entidades.map(e => ({ id: e.id, nome: e.nome }))
+          : [];
+      } else {
+        document.getElementById("giraForm").reset();
+        document.getElementById("giraHorario").value = "20:00";
+        chosenEntitiesForDay = [];
+      }
+
+      renderSelectedEntities();
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("dayModal").classList.remove("open");
+    }
+
+    async function saveGira(event) {
+      event.preventDefault();
+
+      if (chosenEntitiesForDay.length === 0) {
+        alert("Adicione pelo menos um Orixá ou entidade antes de salvar.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveGira");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      const prefix = getMonthPrefix();
+      const payload = {
+        date: selectedDateStr,
+        monthKey: prefix,
+        descricao: document.getElementById("giraDescricao").value.trim(),
+        horario: document.getElementById("giraHorario").value,
+        banho: document.getElementById("giraBanho").value.trim(),
+        preceito: document.getElementById("giraPreceito").value,
+        entidades: chosenEntitiesForDay,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      monthGirasMap[selectedDateStr] = payload;
+      writeLocalCache(prefix, monthGirasMap);
+      renderAllDaysList();
+      renderAdminList();
+
+      try {
+        if (girasCollection) {
+          await girasCollection.doc(selectedDateStr).set(payload);
+        }
+        closeModal();
+      } catch (err) {
+        console.error(err);
+        alert("Não foi possível salvar agora: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar Gira";
+      }
+    }
+
+    async function deleteGira(dateStr) {
+      if (!confirm("Deseja excluir a gira deste dia?")) return;
+
+      const prefix = getMonthPrefix();
+      delete monthGirasMap[dateStr];
+      writeLocalCache(prefix, monthGirasMap);
+      renderAllDaysList();
+      renderAdminList();
+
+      try {
+        if (girasCollection) {
+          await girasCollection.doc(dateStr).delete();
+        }
+      } catch (err) {
+        alert("Erro ao excluir: " + err.message);
+      }
+    }
+
+    function ensureHtml2CanvasLoaded() {
+      if (typeof window.html2canvas === "function") {
+        return Promise.resolve(window.html2canvas);
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+        script.onload = () => resolve(window.html2canvas);
+        script.onerror = () => reject(new Error("Falha ao carregar biblioteca de imagem."));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function generateScheduleImage() {
+      const sortedDates = Object.keys(monthGirasMap).sort();
+      if (sortedDates.length === 0) {
+        alert("Cadastre pelo menos uma gira neste mês antes de gerar a imagem.");
+        return;
+      }
+
+      const btn = document.getElementById("btnGenerateImage");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳</span><span>Gerando imagem...</span>";
+
+      const monthTitle = new Date(currentYear, currentMonth, 1)
+        .toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+      const singleCol = sortedDates.length === 1;
+
+      const cardsHtml = sortedDates.map((dateStr, idx) => {
+        const g = monthGirasMap[dateStr];
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const weekday = dateObj.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+        const shortMonth = dateObj.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+
+        const theme = POSTER_DAY_THEMES[idx % POSTER_DAY_THEMES.length];
+
+        const entitiesHtml = (g.entidades || []).map(rawEnt => {
+          const ent = resolveEntity(rawEnt);
+          return `
+            <div class="poster-entity-badge">
+              <img src="${ent.img}" alt="${ent.nome}">
+              <span>${ent.nome}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="poster-card" style="background:${theme.bg}; border-color:${theme.border};">
+            <div class="poster-card-top" style="background:${theme.topBg}; border-bottom-color:${theme.border};">
+              <div class="poster-date-group">
+                <div class="poster-date-leaf" style="background:${theme.accent};">
+                  <span class="p-day">${String(d).padStart(2, "0")}</span>
+                  <span class="p-mon">${shortMonth}</span>
+                </div>
+                <div class="poster-weekday" style="color:${theme.accent};">${weekday}</div>
+              </div>
+              <div class="poster-time" style="color:${theme.accent};">⏰ ${g.horario}</div>
+            </div>
+
+            <div class="poster-card-content">
+              <div class="poster-gira-title">${g.descricao}</div>
+              <div class="poster-entities">${entitiesHtml}</div>
+              <div class="poster-prep">
+                <div class="poster-prep-line">
+                  <span>🌿</span>
+                  <div><strong style="color:${theme.accent};">Banho:</strong> ${g.banho || "Ervas frescas"}</div>
+                </div>
+                <div class="poster-prep-line">
+                  <span>🕯️</span>
+                  <div><strong style="color:${theme.accent};">Preceito:</strong> ${g.preceito}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const posterWrapper = document.getElementById("exportPosterWrapper");
+      posterWrapper.innerHTML = `
+        <div class="poster-header">
+          <h1>🕊️ Programação de Giras</h1>
+          <div class="poster-month">📅 ${monthTitle}</div>
+        </div>
+        <div class="poster-body ${singleCol ? "single-col" : ""}">
+          ${cardsHtml}
+        </div>
+        <div class="poster-footer">
+          Que Oxalá abençoe a todos • Axé! 🌿
+        </div>
+      `;
+
+      try {
+        const h2c = await ensureHtml2CanvasLoaded();
+        const canvas = await h2c(posterWrapper, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#f8fafc"
+        });
+
+        lastGeneratedDataUrl = canvas.toDataURL("image/png");
+        document.getElementById("generatedPosterImg").src = lastGeneratedDataUrl;
+
+        await new Promise(resolve => {
+          canvas.toBlob(blob => {
+            lastGeneratedBlob = blob;
+            resolve();
+          }, "image/png");
+        });
+
+        document.getElementById("imagePreviewModal").classList.add("open");
+      } catch (err) {
+        console.error("Erro ao gerar imagem:", err);
+        alert("Não foi possível gerar a imagem: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function closeImageModal() {
+      document.getElementById("imagePreviewModal").classList.remove("open");
+    }
+
+    async function shareGeneratedImage() {
+      const fileName = `Giras_${getMonthPrefix()}.png`;
+
+      if (lastGeneratedBlob && navigator.canShare) {
+        const file = new File([lastGeneratedBlob], fileName, { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: "Calendário de Giras do Mês",
+              text: "Confira as datas e orientações das próximas giras:",
+              files: [file]
+            });
+            return;
+          } catch (err) {
+            if (err.name === "AbortError") return;
+          }
+        }
+      }
+
+      downloadGeneratedImage();
+    }
+
+    function downloadGeneratedImage() {
+      if (!lastGeneratedDataUrl) return;
+      const link = document.createElement("a");
+      link.download = `Giras_${getMonthPrefix()}.png`;
+      link.href = lastGeneratedDataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "SUA_API_KEY") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      girasCollection = db.collection("giras");
+    }
+
+    initCustomSelect();
+    loadMonthData();
+  </script>
+</body>
+</html>
